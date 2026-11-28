@@ -148,24 +148,32 @@ def ip_line_fixup(line: str, last_ip: str, current_ip: str) -> str:
     if comment_regex.match(line):
         return line
 
+    if ":" in last_ip:
+        ip_character_regex: str = r"0-9A-Fa-f:"
+    else:
+        ip_character_regex = r"0-9."
+
     if last_ip in line:
         line = re.sub(
-            rf"(?m){re.escape(last_ip)}(?=\D|$)",
+            rf"(?m)(?<![{ip_character_regex}]){re.escape(last_ip)}"
+            rf"(?![{ip_character_regex}])",
             current_ip,
             line,
         )
 
     if ":" in last_ip:
         line = re.sub(
-            rf"(?m){re.escape(last_ip.rsplit(":", 1)[0])}:0"
-            r"(?=\D|$)",
+            rf"(?m)(?<![{ip_character_regex}])"
+            rf"{re.escape(last_ip.rsplit(":", 1)[0])}:0"
+            rf"(?![{ip_character_regex}])",
             current_ip.rsplit(":", 1)[0] + ":0",
             line,
         )
     else:
         line = re.sub(
-            rf"(?m){re.escape(last_ip.rsplit(".", 1)[0])}\.0"
-            r"(?=\D|$)",
+            rf"(?m)(?<![{ip_character_regex}])"
+            rf"{re.escape(last_ip.rsplit(".", 1)[0])}\.0"
+            rf"(?![{ip_character_regex}])",
             current_ip.rsplit(".", 1)[0] + ".0",
             line,
         )
@@ -251,7 +259,12 @@ def replace_ip(
 
         if text != replaced_text:
             try:
-                with open(filename, "w", encoding="utf-8") as outfile:
+                with open(
+                    filename,
+                    "w",
+                    encoding="utf-8",
+                    errors="surrogateescape",
+                ) as outfile:
                     outfile.write(replaced_text)
                 replaced = True
                 print(
