@@ -137,10 +137,10 @@ def ip_line_fixup(line: str, last_ip: str, current_ip: str) -> str:
     ## NOTE: This looks horribly wasteful on the surface, but it's not as bad
     ## as it looks, as Python caches regexes, and line-by-line processing
     ## skipping irrelevant lines gives the regexes a lot less to do. The only
-    ## really wasteful thing here is the repeated escaping of last_ip and
-    ## splitting of current_ip, both of which are probably pretty fast
-    ## operations. Do NOT attempt to optimize this by using regex matches that
-    ## apply to entire files at once, this actually made the script slower!
+    ## really wasteful thing here is the repeated escaping of last_ip, which is
+    ## probably a pretty fast operation. Do NOT attempt to optimize this by
+    ## using regex matches that apply to entire files at once, this actually
+    ## made the script slower!
 
     comment_regex: Pattern[str] = re.compile(r"\s*#")
     if line == "":
@@ -158,23 +158,6 @@ def ip_line_fixup(line: str, last_ip: str, current_ip: str) -> str:
             rf"(?m)(?<![{ip_character_regex}]){re.escape(last_ip)}"
             rf"(?![{ip_character_regex}])",
             current_ip,
-            line,
-        )
-
-    if ":" in last_ip:
-        line = re.sub(
-            rf"(?m)(?<![{ip_character_regex}])"
-            rf"{re.escape(last_ip.rsplit(":", 1)[0])}:0"
-            rf"(?![{ip_character_regex}])",
-            current_ip.rsplit(":", 1)[0] + ":0",
-            line,
-        )
-    else:
-        line = re.sub(
-            rf"(?m)(?<![{ip_character_regex}])"
-            rf"{re.escape(last_ip.rsplit(".", 1)[0])}\.0"
-            rf"(?![{ip_character_regex}])",
-            current_ip.rsplit(".", 1)[0] + ".0",
             line,
         )
 
