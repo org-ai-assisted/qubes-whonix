@@ -76,16 +76,14 @@ while true; do
           printf '%s\n' "$0: INFO: Success."
           exit 0
       fi
-      ## Known limit: Linux refuses a single argument of 128 KiB or more, so
-      ## with a large curl_output stecho fails with "Argument list too long"
-      ## (exit code 126) before it starts. Not fixable in stecho. stcat reading
-      ## stdin has no such limit.
-      NO_COLOR=1 stecho "\
+      ## A pipe, because Linux refuses a single argument of 128 KiB or more.
+      ## https://github.com/Whonix/qubes-whonix/issues/12
+      printf '%s\n' "\
 $0: ERROR: PROXY_SERVER reachable but does not contain PROXY_META.
 $0: Debugging information:
 PROXY_SERVER: ${PROXY_SERVER}
 PROXY_META: ${PROXY_META}
-curl_output: ${curl_output}" >&2
+curl_output: ${curl_output}" | NO_COLOR=1 stcat >&2
       exit 1
    fi
    sleep -- 1
