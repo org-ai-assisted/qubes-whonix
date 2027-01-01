@@ -1,0 +1,11 @@
+## Copyright (C) 2027 - 2027 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
+## See the file COPYING for copying conditions.
+
+## AI-Assisted
+
+## Per-repo parameters for the derivative-maker consumer CI workflows.
+
+dist-ai-tests:
+  ## The scripts use append-once and other tools of helper-scripts.
+  helper-scripts: true
+  apt-packages: "python3 python3-hypothesis safe-rm"
