@@ -220,8 +220,8 @@ ${output_command} ""
 ## Example 1.auth_private contents:
 ## pp3nxkdbekhaac6r57blbrgniramltvriuukw6g6vqpbudymk33mpnyd:descriptor:x25519:CC2Z373LXU36QEKG5JIFCFMUDOYB73U26MZ6FAQDGLOWYQAGWBBA
 
-## TODO: qvm-copy and a dom0 prompt is not very convenient.
-##       Is there any elegant way to automate that?
+## REMINDER: The dom0 prompt of qvm-copy is intentional. Avoiding it would
+## require a dom0 policy that allows copying to sys-whonix without asking.
 ##
 ## Rely on Tor for sanitation of 1.auth_private.
 qvm-copy "${temp_dir}/qubes-remote-support/keys/1.auth_private"
