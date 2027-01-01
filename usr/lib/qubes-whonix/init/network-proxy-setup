@@ -26,6 +26,7 @@ set -o pipefail
 set -o errtrace
 shopt -s inherit_errexit
 shopt -s shift_verbose
+export LC_ALL=C
 
 source /usr/lib/qubes-whonix/utility_functions.sh
 
@@ -55,8 +56,19 @@ fi
 #    echo "NS2=$secondary_dns" >> /run/qubes/qubes-ns
 # fi
 
-## TODO: https://phabricator.whonix.org/T857
-/sbin/ethtool -K eth0 sg off || true
+## Scatter-gather on eth0 stays at the kernel default, as in Qubes.
+## "Scatter-gather was turned off
+## for unclear reasons that are also unlikely to be relevant nowadays."
+## -- https://github.com/QubesOS/qubes-core-agent-linux/commit/045e85eb26e9891a43bf55bcfd731215027511b8
+##
+## Known exception: open-iscsi.
+## "turning sg on immediately breaks open-iscsi"
+## -- https://github.com/QubesOS/qubes-issues/issues/7522#issuecomment-1134978959
+## (archived https://web.archive.org/web/20270101153802/https://github.com/QubesOS/qubes-issues/issues/7522)
+##
+## The ethtool commands in this file require package ethtool, which is not in
+## Depends.
+#/sbin/ethtool -K eth0 sg off || true
 
 INTERFACE="eth1"
 
@@ -69,8 +81,18 @@ ip="$(qubesdb-read /qubes-netvm-gateway)"
 ip6="$(qubesdb-read /qubes-netvm-gateway6)/128" || ip6=''
 
 if [ ! "${ip}" = "" ]; then
-   ## Create a dummy eth1 interface so Tor can bind to it if there
-   ## are no DOMU virtual machines connected at the moment
+   ## Create a dummy eth1 interface so Tor can bind to its IP address if there
+   ## are no DOMU virtual machines connected at the moment.
+   ##
+   ## Used by the Workstation-facing SocksPort, HTTPTunnelPort, TransPort and
+   ## DnsPort in /usr/share/tor/tor-service-defaults-torrc.anondist, where
+   ## /usr/lib/qubes-whonix/replace-ips writes this IP address.
+   ##
+   ## Qubes assigns the same IP address to each vif. Tor's listeners are
+   ## reachable through these, because:
+   ## "IP addresses are owned by the complete host on Linux, not by
+   ## particular interfaces."
+   ## -- https://github.com/torvalds/linux/blob/7d0a66e4bb9081d75c82ec4957c50034cb0ea449/Documentation/networking/ip-sysctl.rst?plain=1#L2056
    ip link add "${INTERFACE}" type dummy || true
 
    netmask="$(qubesdb-read /qubes-netvm-netmask)"
@@ -80,9 +102,12 @@ if [ ! "${ip}" = "" ]; then
    fi
    /sbin/ifconfig "${INTERFACE}" up
 
-   ## TODO: https://phabricator.whonix.org/T857
-   /sbin/ethtool -K "${INTERFACE}" sg off || true
-   /sbin/ethtool -K "${INTERFACE}" tx off || true
+   ## Offload settings of a dummy interface have no effect on Tor's listeners.
+   ## Workstation traffic arrives on vif*, not on eth1.
+   ## "Dummy netdevice driver which discards all packets sent to it"
+   ## -- https://github.com/torvalds/linux/blob/7d0a66e4bb9081d75c82ec4957c50034cb0ea449/drivers/net/dummy.c#L200
+   #/sbin/ethtool -K "${INTERFACE}" sg off || true
+   #/sbin/ethtool -K "${INTERFACE}" tx off || true
 
    ip link set "${INTERFACE}" up
 fi

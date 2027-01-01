@@ -17,7 +17,6 @@ Package: qubes-whonix
 Architecture: all
 Depends: adduser,
  qubesdb-vm,
- ethtool,
  net-tools,
  rsync,
  whonix-firewall,
